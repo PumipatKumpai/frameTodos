@@ -21,25 +21,30 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerStyle: {
-            backgroundColor: "#2563EB",
+            backgroundColor: "#111315",
           },
-          headerTintColor: "white",
+          headerTintColor: "#F4F4F5",
+          headerShadowVisible: false,
           headerTitleStyle: {
-            fontWeight: "bold",
+            fontSize: 17,
+            fontWeight: "600",
+          },
+          contentStyle: {
+            backgroundColor: "#111315",
           },
         }}
       >
         <Stack.Screen
           name="index"
           options={{
-            title: "My Tasks",
+            title: "TASKLY",
           }}
         />
 
         <Stack.Screen
           name="editTodo"
           options={{
-            title: "Edit Todo",
+            title: "Edit Task",
           }}
         />
       </Stack>

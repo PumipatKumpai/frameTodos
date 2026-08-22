@@ -1,9 +1,9 @@
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useSQLiteContext } from "expo-sqlite";
 import { useState } from "react";
 import {
   Alert,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
@@ -21,7 +21,7 @@ export default function AddTodo({ refresh }: Props) {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
-      Alert.alert("Empty Todo", "Please enter a task first.");
+      Alert.alert("Empty task", "Please enter a task first.");
       return;
     }
 
@@ -40,24 +40,22 @@ export default function AddTodo({ refresh }: Props) {
 
   return (
     <View style={styles.container}>
-      {/* Input */}
       <TextInput
         style={styles.input}
-        placeholder="What needs to be done?"
-        placeholderTextColor="#9CA3AF"
+        placeholder="Add a new task"
+        placeholderTextColor="#666D73"
         value={title}
         onChangeText={setTitle}
         onSubmitEditing={addTodo}
         returnKeyType="done"
       />
 
-      {/* Add Button */}
       <TouchableOpacity
         style={styles.button}
         onPress={addTodo}
         activeOpacity={0.8}
       >
-        <Text style={styles.plus}>+</Text>
+        <FontAwesome name="plus" size={18} color="#111315" />
       </TouchableOpacity>
     </View>
   );
@@ -67,44 +65,28 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 5,
+    marginBottom: 10,
   },
 
   input: {
     flex: 1,
-    backgroundColor: "white",
+    height: 48,
+    backgroundColor: "#1A1D20",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    fontSize: 16,
-    color: "#1F2937",
+    borderColor: "#25292D",
+    borderRadius: 13,
+    paddingHorizontal: 15,
+    color: "#F4F4F5",
+    fontSize: 14,
   },
 
   button: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#2563EB",
-    justifyContent: "center",
+    backgroundColor: "#FF9F43",
     alignItems: "center",
+    justifyContent: "center",
     marginLeft: 8,
-
-    elevation: 3,
-
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-  },
-
-  plus: {
-    color: "white",
-    fontSize: 30,
-    fontWeight: "300",
-    lineHeight: 32,
   },
 });

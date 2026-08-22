@@ -44,7 +44,7 @@ export default function EditTodo() {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
-      Alert.alert("Invalid Todo", "Please enter a todo title.");
+      Alert.alert("Empty task", "Please enter a task title.");
       return;
     }
 
@@ -63,32 +63,38 @@ export default function EditTodo() {
   if (loading) {
     return (
       <View style={styles.loading}>
-        <Text>Loading...</Text>
+        <Text style={styles.loadingText}>Loading...</Text>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Edit your task</Text>
+      <Text style={styles.heading}>Edit task</Text>
 
-      <Text style={styles.label}>Todo title</Text>
+      <Text style={styles.label}>Task title</Text>
 
       <TextInput
         style={styles.input}
         value={title}
         onChangeText={setTitle}
-        placeholder="Enter todo title"
+        placeholder="Enter task title"
+        placeholderTextColor="#666D73"
         autoFocus
       />
 
-      <TouchableOpacity style={styles.saveButton} onPress={updateTodo}>
-        <Text style={styles.saveText}>Save Changes</Text>
+      <TouchableOpacity
+        style={styles.saveButton}
+        onPress={updateTodo}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.saveText}>Save changes</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.cancelButton}
         onPress={() => router.back()}
+        activeOpacity={0.7}
       >
         <Text style={styles.cancelText}>Cancel</Text>
       </TouchableOpacity>
@@ -99,61 +105,68 @@ export default function EditTodo() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F7FB",
+    backgroundColor: "#111315",
     padding: 20,
   },
 
   loading: {
     flex: 1,
-    justifyContent: "center",
+    backgroundColor: "#111315",
     alignItems: "center",
+    justifyContent: "center",
+  },
+
+  loadingText: {
+    color: "#8A9096",
   },
 
   heading: {
+    color: "#F4F4F5",
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#1F2937",
-    marginBottom: 25,
+    fontWeight: "700",
+    marginBottom: 28,
   },
 
   label: {
-    fontSize: 14,
+    color: "#858B91",
+    fontSize: 12,
     fontWeight: "600",
-    color: "#6B7280",
     marginBottom: 8,
   },
 
   input: {
-    backgroundColor: "white",
+    backgroundColor: "#1A1D20",
     borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 14,
-    padding: 15,
-    fontSize: 17,
+    borderColor: "#25292D",
+    borderRadius: 13,
+    paddingHorizontal: 15,
+    paddingVertical: 14,
+    color: "#F4F4F5",
+    fontSize: 16,
   },
 
   saveButton: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 15,
-    borderRadius: 14,
+    backgroundColor: "#FF9F43",
+    borderRadius: 13,
     alignItems: "center",
+    paddingVertical: 14,
     marginTop: 20,
   },
 
   saveText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
+    color: "#111315",
+    fontWeight: "700",
+    fontSize: 15,
   },
 
   cancelButton: {
-    paddingVertical: 15,
     alignItems: "center",
-    marginTop: 5,
+    paddingVertical: 15,
+    marginTop: 4,
   },
 
   cancelText: {
-    color: "#6B7280",
-    fontSize: 16,
+    color: "#858B91",
+    fontSize: 14,
   },
 });

@@ -28,7 +28,6 @@ export default function Index() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
 
-  // Get Todos
   const getTodos = async () => {
     try {
       const results = await db.getAllAsync<Todo>(
@@ -45,7 +44,14 @@ export default function Index() {
     getTodos();
   }, []);
 
-  // Search + Filter
+  const activeCount = todos.filter((todo) => todo.completed === 0).length;
+
+  const completedCount = todos.filter((todo) => todo.completed === 1).length;
+
+  const totalCount = todos.length;
+
+  const progress = totalCount === 0 ? 0 : completedCount / totalCount;
+
   const filteredTodos = useMemo(() => {
     return todos.filter((todo) => {
       const matchesSearch = todo.title
@@ -63,20 +69,12 @@ export default function Index() {
     });
   }, [todos, search, filter]);
 
-  // Statistics
-  const activeCount = todos.filter((todo) => todo.completed === 0).length;
-
-  const completedCount = todos.filter((todo) => todo.completed === 1).length;
-
-  const totalCount = todos.length;
-
-  // Clear Completed
-  const clearCompleted = async () => {
+  const clearCompleted = () => {
     if (completedCount === 0) {
       return;
     }
 
-    Alert.alert("Clear Completed", "Delete all completed todos?", [
+    Alert.alert("Clear completed tasks", "Delete all completed tasks?", [
       {
         text: "Cancel",
         style: "cancel",
@@ -97,182 +95,152 @@ export default function Index() {
     ]);
   };
 
-  // Progress
-  const progress = totalCount === 0 ? 0 : (completedCount / totalCount) * 100;
-
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.title}>My Tasks</Text>
-
-        <Text style={styles.subtitle}>Keep track of your tasks</Text>
-      </View>
-
-      {/* Progress Dashboard */}
-      <View style={styles.dashboard}>
-        <View style={styles.dashboardHeader}>
-          <View>
-            <Text style={styles.dashboardTitle}>Your Progress</Text>
-
-            <Text style={styles.dashboardSubtitle}>Task completion</Text>
-          </View>
-
-          <Text style={styles.progressNumber}>
-            {completedCount}/{totalCount}
-          </Text>
-        </View>
-
-        {/* Progress Bar */}
-        <View style={styles.progressBackground}>
-          <View
-            style={[
-              styles.progressBar,
-              {
-                width: `${progress}%`,
-              },
-            ]}
-          />
-        </View>
-
-        {/* Statistics */}
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>{activeCount}</Text>
-
-            <Text style={styles.statLabel}>Active</Text>
-          </View>
-
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>{completedCount}</Text>
-
-            <Text style={styles.statLabel}>Completed</Text>
-          </View>
-
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>{totalCount}</Text>
-
-            <Text style={styles.statLabel}>Total</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Search */}
-      <View style={styles.searchContainer}>
-        <FontAwesome
-          name="search"
-          size={16}
-          color="#9CA3AF"
-          style={styles.searchIcon}
-        />
-
-        <TextInput
-          style={styles.search}
-          placeholder="Search tasks"
-          placeholderTextColor="#9CA3AF"
-          value={search}
-          onChangeText={setSearch}
-        />
-
-        {search.length > 0 && (
-          <TouchableOpacity
-            onPress={() => setSearch("")}
-            style={styles.clearSearch}
-          >
-            <FontAwesome name="times-circle" size={16} color="#9CA3AF" />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Add Todo */}
-      <AddTodo refresh={getTodos} />
-
-      {/* Filter */}
-      <View style={styles.filterContainer}>
-        <TouchableOpacity
-          style={[styles.filterButton, filter === "all" && styles.activeFilter]}
-          onPress={() => setFilter("all")}
-        >
-          <Text
-            style={[
-              styles.filterText,
-              filter === "all" && styles.activeFilterText,
-            ]}
-          >
-            All
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === "active" && styles.activeFilter,
-          ]}
-          onPress={() => setFilter("active")}
-        >
-          <Text
-            style={[
-              styles.filterText,
-              filter === "active" && styles.activeFilterText,
-            ]}
-          >
-            Active
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === "completed" && styles.activeFilter,
-          ]}
-          onPress={() => setFilter("completed")}
-        >
-          <Text
-            style={[
-              styles.filterText,
-              filter === "completed" && styles.activeFilterText,
-            ]}
-          >
-            Completed
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Task Information */}
-      <View style={styles.infoRow}>
-        <Text style={styles.counter}>
-          {activeCount} {activeCount === 1 ? "task" : "tasks"} remaining
-        </Text>
-
-        {completedCount > 0 && (
-          <TouchableOpacity onPress={clearCompleted}>
-            <Text style={styles.clearText}>Clear completed</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Todo List */}
       <FlatList
-        style={styles.list}
         data={filteredTodos}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => <Card todo={item} refresh={getTodos} />}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={
-          filteredTodos.length === 0 ? styles.emptyList : undefined
-        }
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <View style={styles.emptyIconContainer}>
-              <FontAwesome name="tasks" size={30} color="#9CA3AF" />
+        contentContainerStyle={[
+          styles.listContent,
+          filteredTodos.length === 0 && styles.emptyList,
+        ]}
+        ListHeaderComponent={
+          <>
+            <View style={styles.header}>
+              <View>
+                <Text style={styles.title}>My Tasks</Text>
+
+                <Text style={styles.subtitle}>Keep things simple.</Text>
+              </View>
+
+              <View style={styles.headerIcon}>
+                <FontAwesome name="check" size={18} color="#FF9F43" />
+              </View>
             </View>
 
-            <Text style={styles.emptyTitle}>No tasks found</Text>
+            <View style={styles.summaryCard}>
+              <View style={styles.summaryTop}>
+                <View>
+                  <Text style={styles.summaryLabel}>COMPLETION</Text>
+
+                  <Text style={styles.summaryValue}>
+                    {completedCount}
+                    <Text style={styles.summaryTotal}>
+                      {" / "}
+                      {totalCount}
+                    </Text>
+                  </Text>
+                </View>
+
+                <Text style={styles.percent}>
+                  {Math.round(progress * 100)}%
+                </Text>
+              </View>
+
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      width: `${progress * 100}%`,
+                    },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{activeCount}</Text>
+
+                  <Text style={styles.statLabel}>Active</Text>
+                </View>
+
+                <View style={styles.statDivider} />
+
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{completedCount}</Text>
+
+                  <Text style={styles.statLabel}>Done</Text>
+                </View>
+
+                <View style={styles.statDivider} />
+
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{totalCount}</Text>
+
+                  <Text style={styles.statLabel}>Total</Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.searchBox}>
+              <FontAwesome name="search" size={15} color="#72777D" />
+
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search tasks"
+                placeholderTextColor="#72777D"
+                value={search}
+                onChangeText={setSearch}
+              />
+
+              {search.length > 0 && (
+                <TouchableOpacity onPress={() => setSearch("")}>
+                  <FontAwesome name="times" size={15} color="#72777D" />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <AddTodo refresh={getTodos} />
+
+            <View style={styles.filterRow}>
+              <FilterButton
+                label="All"
+                active={filter === "all"}
+                onPress={() => setFilter("all")}
+              />
+
+              <FilterButton
+                label="Active"
+                active={filter === "active"}
+                onPress={() => setFilter("active")}
+              />
+
+              <FilterButton
+                label="Completed"
+                active={filter === "completed"}
+                onPress={() => setFilter("completed")}
+              />
+            </View>
+
+            <View style={styles.taskHeader}>
+              <Text style={styles.taskHeaderText}>
+                {filteredTodos.length}{" "}
+                {filteredTodos.length === 1 ? "task" : "tasks"}
+              </Text>
+
+              {completedCount > 0 && (
+                <TouchableOpacity onPress={clearCompleted}>
+                  <Text style={styles.clearText}>Clear completed</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <FontAwesome name="tasks" size={28} color="#5F646A" />
+            </View>
+
+            <Text style={styles.emptyTitle}>No tasks</Text>
 
             <Text style={styles.emptyText}>
               {search
-                ? "Try searching for another task."
-                : "Add a task to get started."}
+                ? "No matching tasks were found."
+                : "Add your first task above."}
             </Text>
           </View>
         }
@@ -281,262 +249,250 @@ export default function Index() {
   );
 }
 
+type FilterButtonProps = {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+};
+
+function FilterButton({ label, active, onPress }: FilterButtonProps) {
+  return (
+    <TouchableOpacity
+      style={[styles.filterButton, active && styles.filterButtonActive]}
+      onPress={onPress}
+      activeOpacity={0.8}
+    >
+      <Text style={[styles.filterText, active && styles.filterTextActive]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
-  // Main Container
   container: {
     flex: 1,
-    backgroundColor: "#F6F7F9",
+    backgroundColor: "#111315",
+  },
+
+  listContent: {
     paddingHorizontal: 16,
+    paddingBottom: 30,
   },
 
-  // Header
-  header: {
-    paddingTop: 18,
-    paddingBottom: 12,
-  },
-
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#20242A",
-  },
-
-  subtitle: {
-    fontSize: 14,
-    color: "#737A84",
-    marginTop: 4,
-  },
-
-  // Dashboard
-  dashboard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
-
-    borderWidth: 1,
-    borderColor: "#E8EAED",
-  },
-
-  dashboardHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-
-  dashboardTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#20242A",
-  },
-
-  dashboardSubtitle: {
-    fontSize: 12,
-    color: "#8A919B",
-    marginTop: 3,
-  },
-
-  progressNumber: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#3B6FD8",
-  },
-
-  // Progress Bar
-  progressBackground: {
-    height: 7,
-    backgroundColor: "#E8EBF0",
-    borderRadius: 10,
-    marginTop: 15,
-    overflow: "hidden",
-  },
-
-  progressBar: {
-    height: "100%",
-    backgroundColor: "#3B6FD8",
-    borderRadius: 10,
-  },
-
-  // Statistics
-  statsRow: {
-    flexDirection: "row",
-    marginTop: 15,
-  },
-
-  stat: {
-    flex: 1,
-  },
-
-  statNumber: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: "#20242A",
-  },
-
-  statLabel: {
-    fontSize: 12,
-    color: "#8A919B",
-    marginTop: 2,
-  },
-
-  // Search
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-
-    backgroundColor: "#FFFFFF",
-
-    borderWidth: 1,
-    borderColor: "#E1E4E8",
-
-    borderRadius: 12,
-
-    height: 48,
-
-    marginBottom: 10,
-  },
-
-  searchIcon: {
-    marginLeft: 14,
-  },
-
-  search: {
-    flex: 1,
-
-    height: "100%",
-
-    paddingHorizontal: 10,
-
-    fontSize: 15,
-
-    color: "#20242A",
-  },
-
-  clearSearch: {
-    padding: 12,
-  },
-
-  // Filter
-  filterContainer: {
-    flexDirection: "row",
-
-    backgroundColor: "#E9ECF1",
-
-    borderRadius: 10,
-
-    padding: 3,
-
-    marginVertical: 10,
-  },
-
-  filterButton: {
-    flex: 1,
-
-    alignItems: "center",
-
-    paddingVertical: 9,
-
-    borderRadius: 8,
-  },
-
-  activeFilter: {
-    backgroundColor: "#FFFFFF",
-
-    elevation: 1,
-  },
-
-  filterText: {
-    fontSize: 13,
-
-    fontWeight: "500",
-
-    color: "#737A84",
-  },
-
-  activeFilterText: {
-    color: "#3B6FD8",
-
-    fontWeight: "600",
-  },
-
-  // Task Information
-  infoRow: {
-    flexDirection: "row",
-
-    justifyContent: "space-between",
-
-    alignItems: "center",
-
-    marginBottom: 5,
-  },
-
-  counter: {
-    color: "#737A84",
-
-    fontSize: 13,
-  },
-
-  clearText: {
-    color: "#D9534F",
-
-    fontSize: 13,
-
-    fontWeight: "500",
-  },
-
-  // List
-  list: {
-    flex: 1,
-  },
-
-  // Empty List
   emptyList: {
     flexGrow: 1,
   },
 
-  empty: {
-    flex: 1,
-
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-
-    justifyContent: "center",
-
-    paddingHorizontal: 30,
-
-    paddingBottom: 80,
+    paddingTop: 10,
+    paddingBottom: 18,
   },
 
-  emptyIconContainer: {
-    width: 64,
-    height: 64,
+  title: {
+    color: "#F4F4F5",
+    fontSize: 30,
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
 
-    borderRadius: 32,
+  subtitle: {
+    color: "#7D8389",
+    fontSize: 13,
+    marginTop: 4,
+  },
 
-    backgroundColor: "#E9ECF1",
-
+  headerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "#25282B",
     alignItems: "center",
     justifyContent: "center",
+  },
 
+  summaryCard: {
+    backgroundColor: "#1A1D20",
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#25292D",
+    marginBottom: 12,
+  },
+
+  summaryTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  summaryLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#72777D",
+    letterSpacing: 1.2,
+  },
+
+  summaryValue: {
+    marginTop: 4,
+    fontSize: 28,
+    fontWeight: "700",
+    color: "#F4F4F5",
+  },
+
+  summaryTotal: {
+    fontSize: 18,
+    color: "#747A80",
+    fontWeight: "500",
+  },
+
+  percent: {
+    color: "#FF9F43",
+    fontSize: 18,
+    fontWeight: "700",
+  },
+
+  progressTrack: {
+    height: 6,
+    backgroundColor: "#2B2F33",
+    borderRadius: 20,
+    overflow: "hidden",
+    marginTop: 15,
+  },
+
+  progressFill: {
+    height: "100%",
+    backgroundColor: "#FF9F43",
+    borderRadius: 20,
+  },
+
+  statsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 17,
+  },
+
+  statBox: {
+    flex: 1,
+  },
+
+  statNumber: {
+    color: "#F4F4F5",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  statLabel: {
+    color: "#6F757B",
+    fontSize: 11,
+    marginTop: 2,
+  },
+
+  statDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: "#2C3034",
+  },
+
+  searchBox: {
+    height: 48,
+    backgroundColor: "#1A1D20",
+    borderRadius: 13,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#25292D",
+    marginBottom: 10,
+  },
+
+  searchInput: {
+    flex: 1,
+    color: "#F4F4F5",
+    fontSize: 14,
+    marginLeft: 10,
+  },
+
+  filterRow: {
+    flexDirection: "row",
+    backgroundColor: "#1A1D20",
+    padding: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#25292D",
+    marginBottom: 10,
+  },
+
+  filterButton: {
+    flex: 1,
+    paddingVertical: 9,
+    alignItems: "center",
+    borderRadius: 9,
+  },
+
+  filterButtonActive: {
+    backgroundColor: "#FF9F43",
+  },
+
+  filterText: {
+    color: "#81878D",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  filterTextActive: {
+    color: "#16181A",
+  },
+
+  taskHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 5,
+  },
+
+  taskHeaderText: {
+    color: "#777D83",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  clearText: {
+    color: "#FF826F",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingTop: 70,
+  },
+
+  emptyIcon: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: "#1A1D20",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 14,
+    borderWidth: 1,
+    borderColor: "#25292D",
   },
 
   emptyTitle: {
+    color: "#D8DADD",
     fontSize: 18,
-
     fontWeight: "600",
-
-    color: "#3A4048",
   },
 
   emptyText: {
-    textAlign: "center",
-
-    color: "#8A919B",
-
+    color: "#70767C",
     fontSize: 13,
-
-    marginTop: 6,
-
-    lineHeight: 19,
+    marginTop: 5,
   },
 });
