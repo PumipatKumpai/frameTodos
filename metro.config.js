@@ -1,18 +1,10 @@
 const { getDefaultConfig } = require("expo/metro-config");
+const { mergeConfig } = require("metro-config");
 
-const config = getDefaultConfig(__dirname);
+const defaultConfig = getDefaultConfig(__dirname);
 
-config.resolver.assetExts.push("wasm");
-
-config.server = {
-  ...config.server,
-  enhanceMiddleware: (middleware) => {
-    return (req, res, next) => {
-      res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
-      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-      return middleware(req, res, next);
-    };
+module.exports = mergeConfig(defaultConfig, {
+  resolver: {
+    assetExts: [...defaultConfig.resolver.assetExts, "wasm"],
   },
-};
-
-module.exports = config;
+});
